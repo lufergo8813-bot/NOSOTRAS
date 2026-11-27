@@ -1,10 +1,11 @@
 // Service worker: permite instalar la app y abrirla sin conexión.
 // Estrategia: "red primero" para los archivos propios (siempre la versión más nueva si hay internet)
 // y caché como respaldo. Las llamadas a Supabase nunca se guardan en caché.
-const CACHE = 'nosotras-v1';
+const CACHE = 'nosotras-v2';
 const SHELL = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
-  './js/config.js', './js/app.js', './js/utils.js', './js/icons.js', './js/notify.js',
+  './js/config.js', './js/app.js', './js/utils.js', './js/icons.js', './js/notify.js', './js/templates.js',
+  './supabase/functions/_shared/utils.js', './supabase/functions/_shared/ics.js',
   './js/store/index.js', './js/store/base.js', './js/store/local.js', './js/store/supabase.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
@@ -39,10 +40,22 @@ self.addEventListener('fetch', (e) => {
   }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html'))));
 });
 
+// Aviso push enviado por el servidor (función daily-digest), aunque la app esté cerrada.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Nosotras', {
+    body: d.body || '', tag: d.tag || 'nosotras', renotify: true,
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './' },
+  }));
+});
+
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     const open = list.find((c) => 'focus' in c);
-    return open ? open.focus() : self.clients.openWindow('./');
+    if (open) { open.navigate?.(url).catch(() => {}); return open.focus(); }
+    return self.clients.openWindow(url);
   }));
 });

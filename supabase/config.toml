@@ -1,0 +1,8 @@
+# Configuración mínima para desplegar las funciones con la CLI de Supabase.
+# Ambas funciones validan su propio acceso (secreto del cron, sesión o token del calendario),
+# por eso no exigen el JWT de Supabase en la entrada.
+[functions.daily-digest]
+verify_jwt = false
+
+[functions.calendar]
+verify_jwt = false

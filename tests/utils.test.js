@@ -1,7 +1,7 @@
 // Pruebas de la lógica de fechas y recurrencias: `npm test` (Node 18+, sin dependencias).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMonthsISO, nextDueDate, daysUntil, reminderStatus, taskBucket, addDaysISO } from '../js/utils.js';
+import { addMonthsISO, nextDueDate, daysUntil, reminderStatus, taskBucket, addDaysISO } from '../supabase/functions/_shared/utils.js';
 
 test('suma meses respetando fin de mes y día ancla', () => {
   assert.equal(addMonthsISO('2026-01-31', 1, 31), '2026-02-28');

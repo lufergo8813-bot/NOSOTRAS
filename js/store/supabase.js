@@ -6,6 +6,7 @@ import { BaseStore, TABLES, emptyData } from './base.js';
 export class SupabaseAdapter extends BaseStore {
   constructor(cfg) {
     super();
+    this.cfg = cfg;
     this.sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     });
@@ -58,9 +59,9 @@ export class SupabaseAdapter extends BaseStore {
   async refresh() {
     const hid = this.state.me.household_id;
     const q = (t) => this.sb.from(t).select('*').eq('household_id', hid);
-    const [household, members, tasks, items, reminders, payments] = await Promise.all([
+    const [household, members, tasks, items, reminders, payments, shopping] = await Promise.all([
       this.sb.from('households').select('*').eq('id', hid).single(),
-      q('members'), q('tasks'), q('task_items'), q('reminders'), q('payments'),
+      q('members'), q('tasks'), q('task_items'), q('reminders'), q('payments'), q('shopping_items'),
     ]);
     const mem = this.check(members);
     this.set({
@@ -68,7 +69,7 @@ export class SupabaseAdapter extends BaseStore {
       members: mem,
       me: mem.find((m) => m.user_id === this.state.me.user_id) || this.state.me,
       tasks: this.check(tasks), items: this.check(items),
-      reminders: this.check(reminders), payments: this.check(payments),
+      reminders: this.check(reminders), payments: this.check(payments), shopping: this.check(shopping),
     });
   }
 
@@ -130,6 +131,34 @@ export class SupabaseAdapter extends BaseStore {
     const data = this.check(await this.sb.from('members').update(patch).eq('user_id', this.state.me.user_id).select().single());
     this.state.members = this.state.members.map((m) => (m.user_id === data.user_id ? data : m));
     this.set({ me: data });
+  }
+
+  // ---------- Avisos push y calendario ----------
+
+  async savePushSubscription({ endpoint, p256dh, auth }) {
+    this.check(await this.sb.rpc('save_push_subscription', {
+      p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_user_agent: navigator.userAgent,
+    }));
+  }
+
+  async deletePushSubscription(endpoint) {
+    this.check(await this.sb.from('push_subscriptions').delete().eq('endpoint', endpoint));
+  }
+
+  async sendTestPush() {
+    const { data, error } = await this.sb.functions.invoke('daily-digest', { body: { test: true } });
+    if (error) throw new Error('No se pudo contactar la función de avisos. ¿Está desplegada? (ver README)');
+    return data;
+  }
+
+  async rotateCalendarToken() {
+    const token = this.check(await this.sb.rpc('rotate_calendar_token'));
+    this.set({ household: { ...this.state.household, calendar_token: token } });
+  }
+
+  calendarUrl() {
+    const t = this.state.household?.calendar_token;
+    return t ? `${this.cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/calendar?token=${t}` : null;
   }
 
   // ---------- Autenticación y hogar ----------

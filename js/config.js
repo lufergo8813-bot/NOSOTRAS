@@ -10,4 +10,7 @@
 window.APP_CONFIG = {
   supabaseUrl: '',
   supabaseAnonKey: '',
+  // Avisos push con la app cerrada (opcional): clave PÚBLICA generada con
+  // `node scripts/generar-claves-vapid.mjs`. La clave privada va SOLO en los secretos de Supabase.
+  vapidPublicKey: '',
 };

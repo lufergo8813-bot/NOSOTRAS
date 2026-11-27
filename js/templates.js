@@ -1,0 +1,66 @@
+// Plantillas de obligaciones frecuentes. Solo prellenan el formulario: la fecha la eligen ustedes,
+// porque los plazos cambian cada año y según la ciudad, el vehículo o el documento.
+// Para agregar otro país, copia el bloque GENERAL con su código (p. ej. MX) y ajusta nombres y notas.
+
+const t = (title, category, recurrence, notice_days, notes = '') => ({ title, category, recurrence, notice_days, notes });
+
+export const COUNTRIES = {
+  CO: 'Colombia',
+  GEN: 'Otro país (general)',
+};
+
+export const TEMPLATES = {
+  CO: [
+    t('Impuesto predial', 'impuesto', 'yearly', 30, 'Cada municipio fija sus fechas y los descuentos por pronto pago. Revisa el calendario tributario de tu ciudad.'),
+    t('Impuesto vehicular', 'impuesto', 'yearly', 30, 'Lo fija cada departamento. Verifica fechas y descuentos en la secretaría de hacienda correspondiente.'),
+    t('Declaración de renta', 'impuesto', 'yearly', 30, 'El plazo depende de los últimos dígitos del NIT o la cédula según el calendario anual de la DIAN. Verifica primero si estás obligada a declarar.'),
+    t('SOAT', 'seguro', 'yearly', 15, 'Debe estar vigente para circular. La fecha está en la póliza.'),
+    t('Revisión técnico-mecánica', 'mantenimiento', 'yearly', 15, 'Su obligatoriedad depende de la antigüedad del vehículo. Verifica la fecha en el último certificado o en el RUNT.'),
+    t('Seguro del carro (todo riesgo)', 'seguro', 'yearly', 30),
+    t('Licencia de conducción', 'otro', 'none', 60, 'Verifica la fecha de vencimiento en la licencia o en el RUNT.'),
+    t('Pasaporte', 'otro', 'none', 90, 'Muchos países exigen al menos 6 meses de vigencia para viajar.'),
+    t('Administración del conjunto', 'vivienda', 'monthly', 5),
+    t('Arriendo', 'vivienda', 'monthly', 5),
+    t('Cuota del crédito hipotecario', 'credito', 'monthly', 5),
+    t('Cuota del crédito del vehículo', 'credito', 'monthly', 5),
+    t('Tarjeta de crédito', 'credito', 'monthly', 5, 'Pagar el total evita intereses.'),
+    t('Energía', 'servicio', 'monthly', 3),
+    t('Acueducto y alcantarillado', 'servicio', 'bimonthly', 3, 'En algunas ciudades se factura cada mes; ajusta la repetición si es tu caso.'),
+    t('Gas natural', 'servicio', 'monthly', 3),
+    t('Internet, TV y teléfono fijo', 'servicio', 'monthly', 3),
+    t('Plan de celular', 'servicio', 'monthly', 3),
+    t('Aportes a salud y pensión (PILA)', 'salud', 'monthly', 5, 'Aplica para trabajadoras independientes.'),
+    t('Medicina prepagada / plan complementario', 'salud', 'monthly', 5),
+    t('Seguro de hogar', 'seguro', 'yearly', 30),
+    t('Revisión periódica de la instalación de gas', 'mantenimiento', 'none', 30, 'Es obligatoria cada cierto número de años; la fecha suele aparecer en la factura del gas.'),
+    t('Mantenimiento del carro', 'mantenimiento', 'semiannual', 15),
+    t('Mantenimiento del calentador', 'mantenimiento', 'yearly', 15),
+    t('Fumigación', 'mantenimiento', 'semiannual', 7),
+    t('Cambio del filtro de agua', 'mantenimiento', 'semiannual', 7),
+    t('Vacunas y desparasitación de la mascota', 'salud', 'semiannual', 15),
+    t('Suscripciones (streaming, música)', 'suscripcion', 'monthly', 2),
+  ],
+  GEN: [
+    t('Impuesto sobre la vivienda', 'impuesto', 'yearly', 30, 'Revisa las fechas oficiales de tu municipio o ciudad.'),
+    t('Impuesto del vehículo', 'impuesto', 'yearly', 30),
+    t('Declaración de impuestos', 'impuesto', 'yearly', 30, 'Revisa el calendario oficial de la autoridad tributaria de tu país.'),
+    t('Seguro obligatorio del vehículo', 'seguro', 'yearly', 15),
+    t('Inspección técnica del vehículo', 'mantenimiento', 'yearly', 15),
+    t('Licencia de conducción', 'otro', 'none', 60),
+    t('Pasaporte', 'otro', 'none', 90, 'Muchos países exigen al menos 6 meses de vigencia para viajar.'),
+    t('Arriendo / alquiler', 'vivienda', 'monthly', 5),
+    t('Gastos comunes / administración', 'vivienda', 'monthly', 5),
+    t('Hipoteca', 'credito', 'monthly', 5),
+    t('Tarjeta de crédito', 'credito', 'monthly', 5),
+    t('Electricidad', 'servicio', 'monthly', 3),
+    t('Agua', 'servicio', 'monthly', 3),
+    t('Gas', 'servicio', 'monthly', 3),
+    t('Internet y teléfono', 'servicio', 'monthly', 3),
+    t('Seguro médico', 'salud', 'monthly', 5),
+    t('Seguro de hogar', 'seguro', 'yearly', 30),
+    t('Mantenimiento del carro', 'mantenimiento', 'semiannual', 15),
+    t('Fumigación', 'mantenimiento', 'semiannual', 7),
+    t('Vacunas de la mascota', 'salud', 'yearly', 15),
+    t('Suscripciones (streaming, música)', 'suscripcion', 'monthly', 2),
+  ],
+};
