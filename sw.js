@@ -1,0 +1,48 @@
+// Service worker: permite instalar la app y abrirla sin conexión.
+// Estrategia: "red primero" para los archivos propios (siempre la versión más nueva si hay internet)
+// y caché como respaldo. Las llamadas a Supabase nunca se guardan en caché.
+const CACHE = 'nosotras-v1';
+const SHELL = [
+  './', './index.html', './css/styles.css', './manifest.webmanifest',
+  './js/config.js', './js/app.js', './js/utils.js', './js/icons.js', './js/notify.js',
+  './js/store/index.js', './js/store/base.js', './js/store/local.js', './js/store/supabase.js',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Librería de Supabase desde CDN: caché primero (versión fija, rara vez cambia).
+  if (url.hostname === 'cdn.jsdelivr.net') {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res;
+    })));
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // Supabase API, etc.: directo a la red.
+
+  e.respondWith(fetch(req).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    return res;
+  }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html'))));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => 'focus' in c);
+    return open ? open.focus() : self.clients.openWindow('./');
+  }));
+});

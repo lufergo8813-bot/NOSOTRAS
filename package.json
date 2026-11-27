@@ -1,0 +1,12 @@
+{
+  "name": "nosotras-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tareas, pendientes y recordatorios de pagos compartidos en pareja (PWA + Supabase).",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "engines": { "node": ">=18" }
+}
