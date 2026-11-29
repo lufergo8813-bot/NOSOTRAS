@@ -19,7 +19,7 @@ create table if not exists public.households (
 alter table public.households add column if not exists timezone       text not null default 'America/Bogota';
 alter table public.households add column if not exists notify_hour    smallint not null default 7 check (notify_hour between 0 and 23);
 alter table public.households add column if not exists country        text not null default 'CO';
-alter table public.households add column if not exists calendar_token text not null unique default encode(gen_random_bytes(16), 'hex');
+alter table public.households add column if not exists calendar_token text not null unique default replace(gen_random_uuid()::text, '-', '');
 
 create table if not exists public.members (
   user_id       uuid primary key references auth.users(id) on delete cascade,
@@ -142,7 +142,7 @@ create table if not exists public.notification_log (     -- evita enviar el mism
 -- ---------------------------------------------------------------- updated_at automático
 
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
+language plpgsql set search_path = public as $$ begin new.updated_at = now(); return new; end $$;
 
 drop trigger if exists tasks_touch on public.tasks;
 create trigger tasks_touch before update on public.tasks for each row execute function public.touch_updated_at();
@@ -256,7 +256,7 @@ end $$;
 -- Genera un enlace de calendario nuevo (invalida el anterior).
 create or replace function public.rotate_calendar_token() returns text
 language plpgsql security definer set search_path = public as $$
-declare v_token text := encode(gen_random_bytes(16), 'hex');
+declare v_token text := replace(gen_random_uuid()::text, '-', '');
 begin
   if public.my_household() is null then raise exception 'Debes pertenecer a un hogar'; end if;
   update households set calendar_token = v_token where id = public.my_household();
