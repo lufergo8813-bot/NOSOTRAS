@@ -8,8 +8,8 @@
 // La clave anon es pública por diseño: la seguridad la dan las políticas RLS de supabase/schema.sql.
 // NUNCA pongas aquí la clave "service_role" / "secret".
 window.APP_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://guyclmdwodxolpfungjj.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1eWNsbWR3b2R4b2xwZnVuZ2pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MzUwNTIsImV4cCI6MjExMTQxMTA1Mn0.V1s-2s7WMr_Of5F1M_xyHmrR1e9P9McBnqMgW8EVSeg',
   // Avisos push con la app cerrada (opcional): clave PÚBLICA generada con
   // `node scripts/generar-claves-vapid.mjs`. La clave privada va SOLO en los secretos de Supabase.
   vapidPublicKey: '',
