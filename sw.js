@@ -1,7 +1,7 @@
 // Service worker: permite instalar la app y abrirla sin conexión.
 // Estrategia: "red primero" para los archivos propios (siempre la versión más nueva si hay internet)
 // y caché como respaldo. Las llamadas a Supabase nunca se guardan en caché.
-const CACHE = 'nosotras-v3';
+const CACHE = 'nosotras-v4';
 const SHELL = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
   './js/config.js', './js/app.js', './js/utils.js', './js/icons.js', './js/notify.js', './js/templates.js',
@@ -34,7 +34,9 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== self.location.origin) return; // Supabase API, etc.: directo a la red.
 
-  e.respondWith(fetch(req).then((res) => {
+  // cache: 'no-cache' obliga a preguntar al servidor si hay versión nueva (evita esperar
+  // los ~10 minutos que GitHub Pages deja guardados los archivos en el navegador).
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html'))));
