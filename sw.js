@@ -1,7 +1,7 @@
 // Service worker: permite instalar la app y abrirla sin conexión.
 // Estrategia: "red primero" para los archivos propios (siempre la versión más nueva si hay internet)
 // y caché como respaldo. Las llamadas a Supabase nunca se guardan en caché.
-const CACHE = 'nosotras-v2';
+const CACHE = 'nosotras-v3';
 const SHELL = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
   './js/config.js', './js/app.js', './js/utils.js', './js/icons.js', './js/notify.js', './js/templates.js',
