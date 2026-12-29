@@ -18,6 +18,8 @@ export class SupabaseAdapter extends BaseStore {
     this.sb.auth.onAuthStateChange((event, session) => {
       // No se llaman métodos de Supabase aquí dentro (recomendación oficial); solo se actualiza estado.
       if (event === 'SIGNED_OUT') this.reset();
+      // Llegó desde el enlace de "¿Olvidaste tu contraseña?": la app pide la contraseña nueva.
+      else if (event === 'PASSWORD_RECOVERY') this.set({ recovery: true });
       else if (event === 'TOKEN_REFRESHED' && session) this.state.session = session;
     });
     const { data } = await this.sb.auth.getSession();
@@ -172,9 +174,19 @@ export class SupabaseAdapter extends BaseStore {
   async signUp(email, password) {
     const { data, error } = await this.sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
     if (error) throw new Error(traducirError(error.message));
+    // Supabase no avisa si el correo ya existe: responde sin identidades. Lo decimos claramente.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      throw new Error('Ya existe una cuenta con este correo (puede venir de otra app que usa la misma cuenta). Toca “Entrar” y usa esa contraseña, o “¿Olvidaste tu contraseña?” para crear una nueva.');
+    }
     if (!data.session) return { needsConfirmation: true };
     await this.loadSession(data.session);
     return { needsConfirmation: false };
+  }
+
+  async updatePassword(password) {
+    const { error } = await this.sb.auth.updateUser({ password });
+    if (error) throw new Error(traducirError(error.message));
+    this.set({ recovery: false });
   }
 
   async resetPassword(email) {
@@ -201,6 +213,7 @@ function traducirError(msg) {
     'User already registered': 'Ya existe una cuenta con ese correo.',
     'Email not confirmed': 'Debes confirmar tu correo antes de entrar (revisa tu bandeja de entrada).',
     'Password should be at least 6 characters': 'La contraseña debe tener al menos 6 caracteres.',
+    'New password should be different from the old password.': 'La contraseña nueva debe ser distinta de la anterior.',
   };
   return map[msg] || msg;
 }

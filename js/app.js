@@ -116,6 +116,7 @@ function preserve(root, fn) {
 function render() {
   const s = S();
   if (!s.ready) { $app.innerHTML = `<div class="splash">${logo(56)}<p>Cargando…</p></div>`; return; }
+  if (s.mode === 'supabase' && s.recovery && s.session) { renderNewPassword(); return; }
   if (s.mode === 'supabase' && !s.session) { renderAuth(); return; }
   if (!s.me || !s.household) { renderOnboarding(); return; }
   preserve($app, () => { $app.innerHTML = shell(); });
@@ -691,6 +692,23 @@ function renderAuth() {
   </div>`;
 }
 
+function renderNewPassword() {
+  $app.innerHTML = `
+  <div class="auth">
+    <div class="auth-card">
+      ${logo(56)}
+      <h1>Nueva contraseña</h1>
+      <p class="muted">Escribe la contraseña que usarás para entrar. Sirve también en cualquier otra app que use esta misma cuenta.</p>
+      <form data-form="newpass" class="stack">
+        <label class="field"><span>Contraseña nueva</span><input type="password" name="password" minlength="6" autocomplete="new-password" required></label>
+        <label class="field"><span>Repítela</span><input type="password" name="password2" minlength="6" autocomplete="new-password" required></label>
+        <button class="btn btn-primary w-full">Guardar contraseña</button>
+      </form>
+      <button class="link" data-action="skip-recovery">Ahora no</button>
+    </div>
+  </div>`;
+}
+
 function renderOnboarding() {
   $app.innerHTML = `
   <div class="auth">
@@ -972,6 +990,12 @@ function payForm(id) {
 
 // ---------------------------------------------------------------- Formularios
 const FORMS = {
+  async newpass(fd) {
+    if ((fd.password || '').length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+    if (fd.password !== fd.password2) throw new Error('Las dos contraseñas no coinciden.');
+    await store.updatePassword(fd.password);
+    toast('Contraseña guardada. Úsala para entrar desde la app de tu pantalla de inicio.');
+  },
   async auth(fd) {
     ui.authMsg = null;
     if (ui.authMode === 'login') await store.signIn(fd.email.trim(), fd.password);
@@ -1147,6 +1171,7 @@ const ACTIONS = {
   'switch-user'(el) { store.switchUser(el.dataset.value); toast(`Ahora ves la app como ${member(el.dataset.value)?.display_name}`); },
   'reset-demo'() { if (confirm('¿Borrar los datos del demo y volver a los de ejemplo?')) { store.resetDemo(); toast('Demo reiniciado'); } },
   async logout() { await store.signOut(); },
+  'skip-recovery'() { store.set({ recovery: false }); },
   'auth-mode'(el) { ui.authMode = el.dataset.value; ui.authMsg = null; render(); },
   async forgot() {
     const email = $app.querySelector('input[name=email]')?.value.trim();
